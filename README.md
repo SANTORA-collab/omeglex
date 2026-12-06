@@ -4,7 +4,7 @@ Site dyal random video/text chat (b7al Omegle/Umingle), b design dyalo (zra9 →
 b 3 lughat (Darija, Français, English), w b système dyal sécurité.
 
 **Smiya:** `OmegleX`. Ila bghiti tbedelha, bedel ghir `SITE_NAME`
-(f Render wla f `.env`) — kolchi kaytbedel automatiquement (titre, logo, Google).
+(f `wrangler.toml` 3la Cloudflare, wla f `.env`) — kolchi kaytbedel automatiquement (titre, logo, Google).
 
 ⚠️ "Omegle" marque (trademark) dyal mollat Omegle l9dim. Ila chtkaw, y9dro y7aydo lik
 domaine (`omeglex.com`…) wla Google/Facebook ma y9blouch publicité dyalek. Ila w93 hadchi,
@@ -26,7 +26,7 @@ bedel ghir `SITE_NAME` — l code ma kaytbedel fih walo.
 | 🤖 IA anti-nudité | F navigateur dyal kol wa7ed (nsfwjs). Ila ban chi 7aja jinsiya: vidéo kat-flouta f l7in, w ila t2akdat → report automatique + skip. Ta camera dyalek: ila ban fiha chi 7aja, vidéo dyalek katw9ef 10 s |
 | Liens | Ay lien f messages kayt7yed (`[link]`) → bach ma ykonch spam w arnaques |
 | Admin | `/admin`: chkoun online, reports, ban 1j / 7j / nihaii, unban |
-| Premium (mn b3d) | Bouton "Filtre bnat / rjal 👑" déjà kayn f l'interface. F serveur kayn `isPremium()` f `server.js` — ghir rbto m3a paiement |
+| Premium (mn b3d) | Bouton "Filtre bnat / rjal 👑" déjà kayn f l'interface. F serveur kayn `isPremium()` f `cf/lobby.js` (w `server.js`) — ghir rbto m3a paiement |
 | SEO | Titre + description b Darija/Français, `sitemap.xml`, `robots.txt` |
 | Vie privée | Ma kansjlo la vidéo la son la messages. IP katkhzen ghir **hash** (machi IP l7a9i9iya) |
 
@@ -50,35 +50,48 @@ npm start
 
 ---
 
-## Tla3 site 3la internet **b 0 DH**
+## Tla3 site 3la internet **b 0 DH, bla carte** (Cloudflare)
+
+Site khddam daba 3la **Cloudflare Workers**: fabor, bla carte bancaire, w ma kayn3esch.
+Serveur dyal Cloudflare howa `cf/` (nafs l9wanin dyal `server.js`), w l bans/reports
+kaytkhznou f Cloudflare (Durable Object) → ma ytmse7ouch, **Upstash ma khassoch**.
 
 ### 1. GitHub (fin ghadi t7et l code)
 1. Dir compte f <https://github.com> → **New repository** → smih `omeglex` → **Private**.
 2. **Add file → Upload files** → jerr kolchi li f dossier dyal projet **ghir** `node_modules`, `data` w `.env` (ma t-uploadihomch).
 
-### 2. Upstash (bach l bans ma ytmse7och) — fabor
-Render l fabor kaymse7 les fichiers f kol redémarrage, donc l bans khashom blasa okhra.
-1. <https://upstash.com> → Create Database (Redis) → région Europe.
-2. F page dyal database, 9leb 3la **REST API** → copier `UPSTASH_REDIS_REST_URL` w `UPSTASH_REDIS_REST_TOKEN`.
+### 2. Cloudflare (serveur) — fabor
+1. <https://dash.cloudflare.com> → dkhol b **GitHub**.
+2. **Workers & Pages → Create → Connect GitHub** → khtar repo `omeglex`.
+3. Deploy command: `npx wrangler deploy` (déjà m3amer) → **Deploy**.
+4. Ghadi t3tik lien b7al `https://omeglex.xxx.workers.dev`.
+   Kol mra tbeddel chi 7aja f GitHub (branch `main`), Cloudflare kay3awd ytla3 site bo7do.
 
-### 3. Serveur TURN (bach vidéo tkhdem f 4G) — fabor
+### 3. Admin
+1. Cloudflare → **Workers & Pages → omeglex → Settings → Variables and Secrets → Add**.
+2. Type **Secret**, Name `ADMIN_TOKEN`, Value: mot de passe twil li tkhtar nta → **Deploy**.
+3. 7el `lien/admin` w dkhel dak mot de passe. **Ma t3tih l 7ta wa7ed.**
+
+`SECRET` (li kayt-hasha bih IP) kaytsayeb bo7do w kaytkhzen f Cloudflare.
+Ila bghiti tkhtaro nta, zido Secret b smiya `SECRET`.
+
+### 4. Serveur TURN (bach vidéo tkhdem f 4G) — ikhtiyari
 Bla TURN, chi nas f 4G (Inwi, Orange, IAM) ma ghadich ytconnectaw b vidéo. Khtar wa7ed:
-- **Cloudflare** (mzyan bzaf): dashboard Cloudflare → **Realtime** → **TURN** → créer une clé →
-  copier l'ID dyal la clé → `CF_TURN_KEY_ID` w l'API token dyalha → `CF_TURN_API_TOKEN`.
-- **Metered Open Relay** (20 GB/chhar fabor): <https://www.metered.ca/tools/openrelay/> →
-  7et `TURN_URLS`, `TURN_USERNAME`, `TURN_CREDENTIAL`.
+- **Cloudflare**: dashboard → **Realtime → TURN Server** → créer une clé →
+  l'ID dyal la clé → variable `CF_TURN_KEY_ID`, w l'API token dyalha → Secret `CF_TURN_API_TOKEN`.
+- **Metered Open Relay**: <https://www.metered.ca/tools/openrelay/> →
+  `TURN_URLS`, `TURN_USERNAME`, Secret `TURN_CREDENTIAL`.
 
-### 4. Render (serveur) — fabor
-1. <https://render.com> → dkhol b GitHub.
-2. **New → Blueprint** → khtar repo `omeglex` (Render kay9ra `render.yaml` bo7do).
-3. 3mer les variables: `UPSTASH_…`, `CF_TURN_…`, `CONTACT_EMAIL`. `SECRET` w `ADMIN_TOKEN` kaytsaybo bo7dhom.
-4. **Deploy**. Ghadi t3tik lien b7al `https://omeglex.onrender.com`.
-5. Rje3 l **Environment** → 7et `PUBLIC_URL=https://omeglex.onrender.com` → Save.
+### 5. Domaine — ikhtiyari
+Cloudflare → omeglex → **Settings → Domains & Routes → Add → Custom domain**.
+Mn b3d zid variable `PUBLIC_URL=https://domaine-dyalek.com` (bach Google y-chouf lien s7i7).
 
-**Admin:** 7el `https://omeglex.onrender.com/admin` w dkhel `ADMIN_TOKEN`
-(tl9ah f Render → Environment). **Ma t3tih l 7ta wa7ed.**
+### Alternative: serveur Node (Render, Docker…)
+`server.js` mazal khddam l ay hébergeur Node (Render kaytleb carte, `Dockerfile` wajed).
+Temma khassek **Upstash** (<https://upstash.com> → Redis → REST API →
+`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`) bach l bans ma ytmse7ouch.
 
-### 5. Google (bach yban f recherche)
+### 6. Google (bach yban f recherche)
 1. <https://search.google.com/search-console> → Add property → lien dyal site.
 2. **Sitemaps** → zid `sitemap.xml`.
 3. Partagi site f Facebook/Instagram/TikTok — hadchi li kay3ti l site position f Google.
@@ -86,8 +99,9 @@ Bla TURN, chi nas f 4G (Inwi, Orange, IAM) ma ghadich ytconnectaw b vidéo. Khta
 ---
 
 ## Limites dyal l fabor (khask t3rfhom)
-- **Render free** kay n3es mn b3d 15 min bla visiteurs → awel wa7ed kaytsenna ~1 min. Mli ykbar site: plan **Starter** (~7$/chhar).
-- **Domaine** (`omeglex.com`): ~100–150 DH l3am. `onrender.com` fabor walakin 9el pro.
+- **Cloudflare Free** fih limite f nhar (~100 000 requêtes). Ila kbar site bzaf w wsel liha,
+  plan **Workers Paid** (~5$/chhar) kay7eyed had l mochkil.
+- **Domaine** (`omeglex.com`): ~100–150 DH l3am. `workers.dev` fabor walakin 9el pro.
 - Serveur wa7ed kaykfi l bzaf dyal nas (vidéo ma katdouzch mno), ghir TURN li kayakol bande passante.
 
 ## Sécurité — chno khask dir nta
@@ -98,14 +112,20 @@ Bla TURN, chi nas f 4G (Inwi, Orange, IAM) ma ghadich ytconnectaw b vidéo. Khta
 
 ## Premium "bnat / rjal" (mn b3d)
 1. Interface (bouton 👑) w filtre f matchmaking **déjà wajdin**.
-2. Khassek ghir système dyal paiement + `isPremium()` f `server.js` yrje3 `true` l li khlsso.
+2. Khassek ghir système dyal paiement + `isPremium()` f `cf/lobby.js` yrje3 `true` l li khlsso.
    Stripe ma kaykhdemch l les comptes marocains → chof **PayPal**, **Lemon Squeezy** wla **Paddle**.
 3. Bach tjerreb filtre daba: `PREMIUM_FOR_ALL=true`.
 4. Rdd lbal: genre **kaykhtaro l user bo7do**, ma kaynch kifach t-verifih.
 
 ## Fichiers
 ```
-server.js            serveur: pages, API, matchmaking, signaling WebRTC, reports
+cf/worker.js         Cloudflare: pages, robots/sitemap, ICE, routing l Lobby
+cf/lobby.js          Cloudflare: matchmaking, signaling WebRTC, reports, admin (Durable Object)
+cf/do-store.js       Cloudflare: stockage dyal bans/reports
+public/js/rt.js      Cloudflare: client WebSocket (nafs l'API dyal Socket.IO)
+wrangler.toml        réglages Cloudflare
+server.js            serveur Node: pages, API, matchmaking, signaling WebRTC, reports
+lib/sanitize.js      tn9ya dyal messages w profils (Node w Cloudflare)
 lib/moderation.js    reports, ban automatique, escalade
 lib/matchmaker.js    salle d'attente (intérêts, filtre genre, blocage)
 lib/store.js         stockage: Upstash Redis wla fichier JSON
