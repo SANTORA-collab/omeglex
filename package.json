@@ -1,0 +1,21 @@
+{
+  "name": "omeglex",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free random video & text chat with people around the world",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@tensorflow/tfjs": "^4.22.0",
+    "express": "^4.22.3",
+    "nsfwjs": "^4.3.0",
+    "socket.io": "^4.8.4"
+  }
+}
