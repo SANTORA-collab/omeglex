@@ -1,0 +1,26 @@
+# Cloudflare Workers (free plan, no credit card).
+# Deploy: Cloudflare dashboard > Workers & Pages > Create > Import a repository,
+# or `npx wrangler deploy`. Settings/secrets: Worker > Settings > Variables.
+name = "omeglex"
+main = "cf/worker.js"
+compatibility_date = "2025-09-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[durable_objects.bindings]]
+name = "LOBBY"
+class_name = "Lobby"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Lobby"]
+
+[vars]
+SITE_NAME = "OmegleX"
+
+[observability]
+enabled = true

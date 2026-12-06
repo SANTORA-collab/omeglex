@@ -16,6 +16,7 @@ const config = require('./lib/config');
 const { createStore } = require('./lib/store');
 const { Moderation, REASONS } = require('./lib/moderation');
 const { Matchmaker } = require('./lib/matchmaker');
+const { sanitizeProfile, cleanText, cleanSignal, publicBan } = require('./lib/sanitize');
 
 const HOUR = 3600 * 1000;
 const store = createStore(config);
@@ -280,8 +281,6 @@ function socketIp(socket) {
   return socket.handshake.address;
 }
 
-const publicBan = (ban) => ({ until: ban.until, reason: String(ban.reason || '').replace(/^auto: /, '') });
-
 function allow(socket, key, max, windowMs) {
   const now = Date.now();
   let b = socket.data.limits[key];
@@ -292,70 +291,6 @@ function allow(socket, key, max, windowMs) {
 // Premium hook: when subscriptions exist, return true for paying users.
 function isPremium(socket) {
   return config.premiumForAll;
-}
-
-function sanitizeProfile(o) {
-  if (!o || typeof o !== 'object') return null;
-  const mode = o.mode === 'video' || o.mode === 'text' ? o.mode : null;
-  if (!mode) return null;
-  const interests = Array.isArray(o.interests)
-    ? [
-        ...new Set(
-          o.interests
-            .filter((s) => typeof s === 'string')
-            .map((s) =>
-              s
-                .normalize('NFKC')
-                .toLowerCase()
-                .replace(/[^\p{L}\p{N} _-]/gu, '')
-                .trim()
-                .slice(0, 24)
-            )
-            .filter(Boolean)
-        ),
-      ].slice(0, 5)
-    : [];
-  return {
-    mode,
-    interests,
-    gender: o.gender === 'm' || o.gender === 'f' ? o.gender : 'x',
-    wantGender: o.wantGender === 'm' || o.wantGender === 'f' ? o.wantGender : '',
-    country: typeof o.country === 'string' && /^[A-Z]{2}$/.test(o.country) ? o.country : '',
-  };
-}
-
-// Links are the #1 tool of spammers and scammers: strip them from messages.
-const LINK_RE =
-  /\b(?:https?:\/\/|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:com|net|org|io|me|ma|co|ly|gg|xyz|site|link|club|app|live|tv|info|biz|fr|es|ru|cc|to|top|online|shop|vip)\b(?:\/\S*)?/gi;
-function cleanText(t) {
-  if (typeof t !== 'string') return '';
-  return t
-    .replace(/[\u0000-\u0008\u000B-\u001F\u007F‪-‮⁦-⁩]/g, '')
-    .trim()
-    .slice(0, 500)
-    .replace(LINK_RE, '[link]');
-}
-
-function cleanSignal(msg) {
-  const sdp = msg.sdp;
-  if (sdp && typeof sdp === 'object') {
-    if ((sdp.type === 'offer' || sdp.type === 'answer') && typeof sdp.sdp === 'string' && sdp.sdp.length < 30000) {
-      return { sdp: { type: sdp.type, sdp: sdp.sdp } };
-    }
-    return null;
-  }
-  const c = msg.candidate;
-  if (c && typeof c === 'object' && typeof c.candidate === 'string' && c.candidate.length < 2000) {
-    return {
-      candidate: {
-        candidate: c.candidate,
-        sdpMid: typeof c.sdpMid === 'string' ? c.sdpMid.slice(0, 64) : null,
-        sdpMLineIndex: Number.isInteger(c.sdpMLineIndex) ? c.sdpMLineIndex : null,
-        usernameFragment: typeof c.usernameFragment === 'string' ? c.usernameFragment.slice(0, 256) : null,
-      },
-    };
-  }
-  return null;
 }
 
 function remember(socket, partnerDevice) {
