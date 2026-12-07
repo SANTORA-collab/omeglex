@@ -261,6 +261,7 @@ export class Lobby extends DurableObject {
       gender: p.gender,
       wantGender: this.isPremium(conn) ? p.wantGender : '',
       country: p.country,
+      name: p.name,
       since: Date.now(),
       data: conn.data,
     });
@@ -340,8 +341,8 @@ export class Lobby extends DurableObject {
     cb.data.pair = { partnerId: ca.id, partnerIdentity: ca.data.identity, pairId, startedAt, mode: a.mode };
     this.remember(ca, cb.data.identity.device);
     this.remember(cb, ca.data.identity.device);
-    this.emit(ca, 'matched', { pairId, initiator: true, mode: a.mode, country: b.country, common });
-    this.emit(cb, 'matched', { pairId, initiator: false, mode: a.mode, country: a.country, common });
+    this.emit(ca, 'matched', { pairId, initiator: true, mode: a.mode, country: b.country, name: b.name, common });
+    this.emit(cb, 'matched', { pairId, initiator: false, mode: a.mode, country: a.country, name: a.name, common });
   }
 
   remember(conn, partnerDevice) {
