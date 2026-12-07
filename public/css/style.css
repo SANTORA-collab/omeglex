@@ -924,6 +924,17 @@ kbd {
     opacity: 0.5;
   }
 }
+/* Messages card. In video mode it is simply the top of the side panel. */
+.log-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.text-flag {
+  display: none;
+}
 .chat-bar {
   display: flex;
   gap: 10px;
@@ -935,19 +946,54 @@ kbd {
   color: #fff;
   min-width: 124px;
   border-radius: 14px;
+  gap: 8px;
+}
+.msg-box {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
 }
 #msgInput {
   flex: 1;
   min-width: 0;
+  min-height: 46px;
+  max-height: 140px;
+  resize: none;
   border: 1.5px solid var(--border);
   border-radius: 14px;
   padding: 11px 14px;
+  padding-inline-end: 52px;
   background: var(--card-2);
+  color: inherit;
+  font: inherit;
+  line-height: 1.45;
   outline: 0;
 }
 #msgInput:focus {
   border-color: var(--purple);
   box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15);
+}
+.btn-send {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 6px;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--purple);
+  cursor: pointer;
+}
+.btn-send:hover {
+  background: var(--grad-soft);
+}
+[dir='rtl'] .btn-send svg {
+  transform: scaleX(-1);
 }
 .chat-actions {
   display: flex;
@@ -961,13 +1007,140 @@ kbd {
   font-size: 12.5px;
 }
 
-/* Text-only mode */
+/* Rules shown in the empty text chat, at the bottom of the messages. */
+.chat-intro {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 4px 2px;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+.chat-intro p {
+  margin: 0;
+}
+.chat-intro .intro-title {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 800;
+}
+.intro-age {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.intro-age b {
+  color: var(--violet);
+}
+[data-theme='dark'] .intro-age b {
+  color: #c4b5fd;
+}
+.pill-18 {
+  flex: none;
+  background: #e11d48;
+  color: #fff;
+  font-weight: 800;
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+.chat-intro .intro-warn {
+  margin-top: 6px;
+  font-weight: 800;
+}
+
+/* Text-only mode: a big messages card, then the Start/Next button and a
+   large message box under it. */
 .chat.text-mode {
   grid-template-columns: 1fr;
-  max-width: 880px;
+  max-width: 1100px;
 }
 .chat.text-mode .videos {
   display: none;
+}
+.chat.text-mode .chat-panel {
+  gap: 10px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+.chat.text-mode .log-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.chat.text-mode .text-flag {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 10px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--danger);
+  cursor: pointer;
+}
+.chat.text-mode .text-flag:hover {
+  background: rgba(239, 68, 68, 0.1);
+}
+.chat.text-mode .partner-bar {
+  padding-inline-end: 64px;
+}
+.chat.text-mode .partner-bar.hidden + .chat-log {
+  padding-top: 56px;
+}
+.chat.text-mode .chat-bar {
+  flex: none;
+  height: 96px;
+  padding: 0;
+  border-top: 0;
+}
+.chat.text-mode .btn-next {
+  flex-direction: column;
+  gap: 4px;
+  width: 150px;
+  min-width: 0;
+  height: 100%;
+  border-radius: 16px;
+  font-size: 24px;
+  font-weight: 600;
+  box-shadow: 0 12px 26px -14px rgba(79, 70, 229, 0.8);
+}
+.chat.text-mode .btn-next kbd {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 13px;
+  opacity: 0.75;
+}
+.chat.text-mode #msgInput {
+  height: 100%;
+  max-height: none;
+  padding: 14px 18px;
+  padding-inline-end: 62px;
+  border-radius: 16px;
+  background: var(--card);
+  font-size: 16px;
+  box-shadow: var(--shadow);
+}
+.chat.text-mode .btn-send {
+  inset-inline-end: 12px;
+}
+.chat.text-mode .chat-actions {
+  display: none;
+}
+/* Hints appear above the message box, not on top of it. */
+body.in-chat .toast {
+  bottom: 124px;
 }
 
 /* ============================================================
@@ -1155,8 +1328,19 @@ kbd {
     min-width: 0;
     padding: 11px 12px;
   }
-  .btn-next kbd,
-  .btn-send span {
+  .btn-next kbd {
     display: none;
+  }
+  .chat.text-mode .chat-bar {
+    height: 76px;
+    padding: 0;
+    gap: 8px;
+  }
+  .chat.text-mode .btn-next {
+    width: 96px;
+    font-size: 19px;
+  }
+  .chat.text-mode .chat-intro {
+    font-size: 14.5px;
   }
 }
