@@ -313,8 +313,8 @@ const matchmaker = new Matchmaker((a, b, common) => {
   sb.data.pair = { partnerId: sa.id, partnerIdentity: sa.data.identity, pairId, startedAt, mode: a.mode };
   remember(sa, sb.data.identity.device);
   remember(sb, sa.data.identity.device);
-  sa.emit('matched', { pairId, initiator: true, mode: a.mode, country: b.country, common });
-  sb.emit('matched', { pairId, initiator: false, mode: a.mode, country: a.country, common });
+  sa.emit('matched', { pairId, initiator: true, mode: a.mode, country: b.country, name: b.name, common });
+  sb.emit('matched', { pairId, initiator: false, mode: a.mode, country: a.country, name: a.name, common });
 });
 setInterval(() => matchmaker.tick(), 1500).unref();
 
@@ -397,6 +397,7 @@ io.on('connection', (socket) => {
       gender: p.gender,
       wantGender: isPremium(socket) ? p.wantGender : '',
       country: p.country,
+      name: p.name,
       since: Date.now(),
       data: socket.data,
     });
