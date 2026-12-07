@@ -1,5 +1,7 @@
 # OmegleX — chat vidéo w texte m3a nas mn l3alam kaml
 
+🔗 **Site:** <https://omeglex.omeglexchat.workers.dev>
+
 Site dyal random video/text chat (b7al Omegle/Umingle), b design dyalo (zra9 → movi),
 b 3 lughat (Darija, Français, English), w b système dyal sécurité.
 
