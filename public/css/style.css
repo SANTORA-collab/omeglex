@@ -385,6 +385,31 @@ kbd {
   color: var(--muted);
   font-weight: 600;
 }
+.name-input {
+  width: 150px;
+  cursor: text;
+  outline: 0;
+}
+.name-input:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.15);
+}
+
+/* Country flags (images: emoji flags don't show on Windows) */
+.flag-img {
+  width: 24px;
+  height: 18px;
+  flex: none;
+  border-radius: 3px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+  vertical-align: middle;
+}
+.globe {
+  flex: none;
+  font-size: 17px;
+  line-height: 1;
+}
 .pill-group {
   display: inline-flex;
   padding: 3px;
@@ -639,6 +664,24 @@ kbd {
   font-size: 13px;
   font-weight: 600;
 }
+.country-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 80px);
+  padding: 6px 13px 6px 8px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  unicode-bidi: plaintext;
+}
+.country-badge .flag-img {
+  width: 26px;
+  height: 19px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
 .watermark {
   position: absolute;
   bottom: 12px;
@@ -711,6 +754,41 @@ kbd {
   box-shadow: var(--shadow);
   overflow: hidden;
 }
+.partner-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--border);
+  background: var(--grad-soft);
+  min-width: 0;
+}
+.partner-bar b {
+  font-size: 16px;
+  font-weight: 800;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  unicode-bidi: plaintext;
+}
+.partner-bar .pb-flag {
+  display: flex;
+}
+.partner-bar .flag-img {
+  width: 30px;
+  height: 22px;
+}
+.partner-bar .pb-country {
+  color: var(--muted);
+  font-size: 13.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* In video mode the name and flag sit on the partner's video instead. */
+.chat:not(.text-mode) .partner-bar {
+  display: none;
+}
 .chat-log {
   flex: 1;
   overflow-y: auto;
@@ -755,6 +833,16 @@ kbd {
 .sys.strong {
   color: var(--accent-text);
   font-weight: 700;
+}
+.sys.with-flag {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-weight: 600;
+}
+.sys.with-flag span:not(.globe) {
+  unicode-bidi: plaintext;
 }
 .typing {
   display: flex;
