@@ -50,16 +50,22 @@
   const detectLang = () => {
     const n = (navigator.language || '').toLowerCase();
     if (n.startsWith('fr')) return 'fr';
-    if (n.startsWith('en')) return 'en';
-    return 'ar';
+    if (n.startsWith('ar')) return 'ar';
+    return 'en';
   };
-  let lang = store.get('lang', null);
+  // Each language has its own home page address (/, /fr, /ar) for search
+  // engines. Opening /fr or /ar picks that language.
+  const PATH_LANG = { '/fr': 'fr', '/ar': 'ar' };
+  const homePath = () => (lang === 'en' ? '/' : '/' + lang);
+  let lang = PATH_LANG[location.pathname] || store.get('lang', null);
   if (!DICT[lang]) lang = detectLang();
+  if (PATH_LANG[location.pathname]) store.set('lang', lang);
   const t = (k) => ((DICT[lang] && DICT[lang][k]) || DICT.en[k] || k).replace('{site}', SITE);
 
   function applyLang() {
     document.documentElement.lang = lang;
     document.documentElement.dir = DICT[lang].dir || 'ltr';
+    document.title = t('seoTitle');
     $$('[data-i18n]').forEach((el) => (el.textContent = t(el.dataset.i18n)));
     $$('[data-i18n-ph]').forEach((el) => (el.placeholder = t(el.dataset.i18nPh)));
     $$('[data-i18n-title]').forEach((el) => {
@@ -725,6 +731,7 @@
     lang = DICT[e.target.value] ? e.target.value : 'en';
     store.set('lang', lang);
     applyLang();
+    if (!S.mode && location.pathname !== homePath()) history.replaceState({}, '', homePath());
   });
   $('#themeBtn').addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -733,13 +740,19 @@
   });
   $('#brandLink').addEventListener('click', (e) => {
     e.preventDefault();
-    if (location.pathname !== '/') history.pushState({}, '', '/');
+    if (location.pathname !== homePath()) history.pushState({}, '', homePath());
     exitChat();
   });
   window.addEventListener('popstate', () => {
     const m = location.pathname.match(/^\/(video|text)$/);
-    if (m && $('#confirm18').checked) start(m[1]);
-    else exitChat();
+    if (m && $('#confirm18').checked) return start(m[1]);
+    const pathLang = PATH_LANG[location.pathname] || (location.pathname === '/' ? 'en' : null);
+    if (pathLang && pathLang !== lang) {
+      lang = pathLang;
+      store.set('lang', lang);
+      applyLang();
+    }
+    exitChat();
   });
 
   $$('.mode-btn').forEach((b) => b.addEventListener('click', () => start(b.dataset.mode)));
@@ -884,7 +897,8 @@
   if (route && $('#confirm18').checked) {
     start(route[1]);
   } else {
-    if (route) history.replaceState({}, '', '/');
+    // Keep the address in step with the language shown (e.g. / -> /fr).
+    if (location.pathname !== homePath()) history.replaceState({}, '', homePath());
     showView('landing');
     if (!store.get('rulesSeen', false)) openModal('rulesModal');
   }

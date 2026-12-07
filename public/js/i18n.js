@@ -1,8 +1,34 @@
 // Interface texts. {site} is replaced by the site name.
 // To change a text, edit it here in all three languages.
-window.I18N = {
+// The browser reads this as window.I18N; the server (lib/seo.js) loads the same
+// file to write each language's page for search engines.
+(function (root, dict) {
+  if (typeof module === 'object' && module.exports) module.exports = dict;
+  else root.I18N = dict;
+})(typeof self !== 'undefined' ? self : this, {
   ar: {
     dir: 'rtl',
+    seoTitle: '{site} — دردشة فيديو عشوائية مجانية مع الغرباء | شات بديل أوميجل',
+    seoDesc:
+      'دردش مع ناس جداد ف {site}، بديل أوميجل فابور. شات فيديو و دردشة كتابية عشوائية مع ناس من المغرب و من كاع العالم — بلا تسجيل، فيه مراقبة، +18.',
+    aboutText2:
+      'كتقلب على بديل ديال أوميجل؟ {site} خدام نيشان ف المتصفح، ف التيليفون و ف البيسي: اختار فيديو ولا كتابة، زيد الاهتمامات ديالك باش تلقى ناس كيعجبهم نفس الحوايج، و كليكي على "التالي" باش تتعرف على شي حد آخر. تقدر تبين سميتك و بلادك، ولا تبقى مجهول.',
+    faqTitle: 'الأسئلة الشائعة',
+    faq1q: 'واش {site} فابور؟',
+    faq1a: 'إيه. الدردشة بالفيديو و بالكتابة فابور 100%، بلا حساب و بلا تسجيل.',
+    faq2q: 'واش {site} بديل مزيان لأوميجل؟',
+    faq2a:
+      '{site} خدام بحال أوميجل: كيلاقيك بالصدفة مع شي حد ما كتعرفوش، بالفيديو ولا بالكتابة، و تقدر تدوز للي من بعدو فاش ما بغيتي. و زايد عليه الاهتمامات، الدرابو و السمية، و حماية نيشان.',
+    faq3q: 'واش خاصني نتيليشارجي شي تطبيق؟',
+    faq3a: 'لا. {site} خدام نيشان ف المتصفح، ف أندرويد، آيفون، ويندوز و ماك.',
+    faq4q: 'واش {site} آمن؟',
+    faq4a:
+      'الدردشة مجهولة و فيها مراقبة. العري كيتخبّى أوتوماتيكياً، و لي تبلّغو عليه كيتبلوكا. عمرك ما تعطي معلوماتك الشخصية لناس ما كتعرفهمش.',
+    faq5q: 'شكون يقدر يستعمل {site}؟',
+    faq5a: 'غير لي عندو 18 عام ولا كثر. فاش كتبدا الدردشة، كتأكد بلي عندك 18 عام ولا كثر و كتقبل القوانين.',
+    faq6q: 'واش نقدر نهضر مع ناس من بلادي؟',
+    faq6a:
+      '{site} كيجمعك مع ناس من كاع العالم: المغرب، الجزائر، تونس، مصر، فرنسا و بزاف ديال البلدان. زيد اهتمامات بحال الكورة ولا الموسيقى باش تلقى ناس عندهم نفس الذوق.',
     online: 'متصلين',
     theme: 'الوضع الليلي',
     heroTitle: 'دردشة عشوائية بالفيديو و الكتابة',
@@ -97,6 +123,28 @@ window.I18N = {
 
   fr: {
     dir: 'ltr',
+    seoTitle: '{site} — Chat vidéo aléatoire gratuit avec des inconnus | Alternative à Omegle',
+    seoDesc:
+      "Parle avec des inconnus sur {site}, l'alternative gratuite à Omegle. Chat vidéo et tchat texte aléatoire avec des gens du monde entier — sans inscription, modéré, 18+.",
+    aboutText2:
+      "Tu cherches une alternative à Omegle ? {site} marche directement dans ton navigateur, sur téléphone et sur ordinateur : choisis vidéo ou texte, ajoute tes centres d'intérêt pour tomber sur des gens qui aiment les mêmes choses, et clique sur « Suivant » pour rencontrer quelqu'un d'autre. Tu peux afficher ton prénom et ton pays, ou rester anonyme.",
+    faqTitle: 'Questions fréquentes',
+    faq1q: '{site} est-il gratuit ?',
+    faq1a: 'Oui. Le chat vidéo et le tchat texte sont 100 % gratuits, sans compte et sans inscription.',
+    faq2q: '{site} est-il une bonne alternative à Omegle ?',
+    faq2a:
+      "{site} fonctionne comme Omegle : tu es mis en relation au hasard avec un inconnu, en vidéo ou par écrit, et tu peux passer à la personne suivante à tout moment. En plus, il y a les centres d'intérêt, le drapeau et le prénom, et une modération active.",
+    faq3q: 'Faut-il télécharger une application ?',
+    faq3a: 'Non. {site} fonctionne directement dans ton navigateur, sur Android, iPhone, Windows et Mac.',
+    faq4q: '{site} est-il sûr ?',
+    faq4a:
+      "Les discussions sont anonymes et modérées. La nudité est masquée automatiquement et les personnes signalées pour abus sont bannies. Ne donne jamais d'informations personnelles à des inconnus.",
+    faq5q: 'Qui peut utiliser {site} ?',
+    faq5a:
+      'Uniquement les adultes de 18 ans et plus. En lançant une discussion, tu confirmes avoir 18 ans ou plus et tu acceptes les règles.',
+    faq6q: 'Est-ce que je peux parler avec des gens de mon pays ?',
+    faq6a:
+      "{site} te met en relation avec des gens du monde entier : Maroc, Algérie, Tunisie, France, Belgique, Canada et bien d'autres. Ajoute des centres d'intérêt comme le foot ou la musique pour trouver des gens qui ont les mêmes goûts.",
     online: 'en ligne',
     theme: 'Mode sombre',
     heroTitle: 'Chat vidéo & texte aléatoire',
@@ -191,6 +239,27 @@ window.I18N = {
 
   en: {
     dir: 'ltr',
+    seoTitle: '{site} — Free Random Video Chat with Strangers | Omegle Alternative',
+    seoDesc:
+      'Talk to strangers on {site}, a free Omegle alternative. Random video chat and text chat with people from all over the world — no sign-up, moderated, 18+ only.',
+    aboutText2:
+      'Looking for an Omegle alternative? {site} runs right in your browser, on your phone or computer: pick video or text, add your interests to meet people who like the same things, and press “Next” to meet someone new. You can show your name and country, or stay anonymous.',
+    faqTitle: 'Frequently asked questions',
+    faq1q: 'Is {site} free?',
+    faq1a: 'Yes. Video chat and text chat are 100% free, with no account and no sign-up.',
+    faq2q: 'Is {site} a good Omegle alternative?',
+    faq2a:
+      '{site} works like Omegle: you are paired at random with a stranger, by video or by text, and you can skip to the next person at any time. On top of that you get interest matching, country flags and names, and active moderation.',
+    faq3q: 'Do I need to download an app?',
+    faq3a: 'No. {site} works right in your browser on Android, iPhone, Windows and Mac.',
+    faq4q: 'Is {site} safe?',
+    faq4a:
+      'Chats are anonymous and moderated. Nudity is hidden automatically and people reported for abuse get banned. Never share personal information with strangers.',
+    faq5q: 'Who can use {site}?',
+    faq5a: 'Adults only, 18 and older. By starting a chat you confirm you are 18+ and accept the rules.',
+    faq6q: 'Can I talk to people from my country?',
+    faq6a:
+      '{site} connects you with people from all over the world: Morocco, Algeria, Egypt, France, the USA, India and many more. Add interests like football or music to find people with the same tastes.',
     online: 'online',
     theme: 'Dark mode',
     heroTitle: 'Random video & text chat',
@@ -282,4 +351,4 @@ window.I18N = {
     slowDown: "Slow down! You're sending too many messages.",
     waitingTip: 'Tip: press Esc to skip.',
   },
-};
+});
