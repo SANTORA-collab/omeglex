@@ -4,3 +4,6 @@
 
 /vendor/*
   Cache-Control: public, max-age=2592000, immutable
+
+/vendor/flags/*
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'
