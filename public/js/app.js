@@ -69,6 +69,7 @@
     $('#langSelect').value = lang;
     renderCountries();
     refreshStatusText();
+    if (S.partner) renderPartner();
   }
 
   // ---------------------------------------------------------------- countries
@@ -82,6 +83,27 @@
     'TZ TH TL TG TO TT TN TR TM TV UG UA AE GB US UY UZ VU VA VE VN YE ZM ZW XK'
   ).split(' ');
   const flag = (cc) => (cc ? String.fromCodePoint(...[...cc].map((c) => 0x1f1a5 + c.charCodeAt(0))) : '🌍');
+  // Windows shows emoji flags as two letters ("MA"), so flags are images
+  // (public/vendor/flags, from flag-icons); emoji only in the <select> elsewhere.
+  const EMOJI_FLAGS = !/Windows NT/i.test(navigator.userAgent);
+  const flagSrc = (cc) => `/vendor/flags/${cc.toLowerCase()}.svg`;
+  function flagEl(cc) {
+    if (!cc || !COUNTRIES.includes(cc)) {
+      const s = document.createElement('span');
+      s.className = 'globe';
+      s.textContent = '🌍';
+      s.setAttribute('aria-hidden', 'true');
+      return s;
+    }
+    const img = document.createElement('img');
+    img.className = 'flag-img';
+    img.src = flagSrc(cc);
+    img.alt = '';
+    img.width = 24;
+    img.height = 18;
+    img.decoding = 'async';
+    return img;
+  }
   function countryName(cc) {
     try {
       return new Intl.DisplayNames([lang], { type: 'region' }).of(cc);
@@ -95,8 +117,14 @@
     sel.add(new Option(t('countryOther'), ''));
     COUNTRIES.map((cc) => ({ cc, name: countryName(cc) }))
       .sort((a, b) => a.name.localeCompare(b.name, lang))
-      .forEach(({ cc, name }) => sel.add(new Option(`${flag(cc)} ${name}`, cc)));
+      .forEach(({ cc, name }) => sel.add(new Option(EMOJI_FLAGS ? `${flag(cc)} ${name}` : name, cc)));
     sel.value = prefs.country;
+    renderMyFlag();
+  }
+  function renderMyFlag() {
+    const img = $('#myFlag');
+    if (prefs.country) img.src = flagSrc(prefs.country);
+    img.classList.toggle('hidden', !prefs.country);
   }
 
   // ---------------------------------------------------------------- prefs
@@ -106,11 +134,13 @@
       .slice(0, 5),
     gender: ['m', 'f', 'x'].includes(store.get('gender', 'x')) ? store.get('gender', 'x') : 'x',
     country: COUNTRIES.includes(store.get('country', '')) ? store.get('country', '') : '',
+    name: typeof store.get('name', '') === 'string' ? store.get('name', '').slice(0, 20) : '',
   };
   const savePrefs = () => {
     store.set('interests', prefs.interests);
     store.set('gender', prefs.gender);
     store.set('country', prefs.country);
+    store.set('name', prefs.name);
   };
 
   function renderChips() {
@@ -198,8 +228,40 @@
   }
   const clearLog = () => (log().innerHTML = '');
   function showTyping(on) {
+    if (on) $('#typingText').textContent = S.partner && S.partner.name ? withName('typingName') : t('typing');
     $('#typing').classList.toggle('hidden', !on);
     if (on) scrollLog();
+  }
+
+  // ---------------------------------------------------------------- partner
+  // Name and country of the person you're talking to (both sent by the
+  // server after cleaning; the name is what they typed on the home page).
+  const partnerName = () => (S.partner && S.partner.name) || t('stranger');
+  const withName = (key, name = partnerName()) => t(key).replace('{name}', () => name);
+  const partnerWhere = () => (S.partner.country ? countryName(S.partner.country) : t('noCountry'));
+
+  function renderPartner() {
+    const p = S.partner;
+    // Video: badge on the partner's video.
+    const badge = $('#partnerCountry');
+    badge.replaceChildren(flagEl(p.country), document.createTextNode(partnerName()));
+    badge.title = partnerWhere();
+    badge.classList.remove('hidden');
+    // Text: bar above the messages.
+    $('#partnerBarFlag').replaceChildren(flagEl(p.country));
+    $('#partnerBarName').textContent = partnerName();
+    $('#partnerBarCountry').textContent = partnerWhere();
+    $('#partnerBar').classList.remove('hidden');
+  }
+
+  function sysPartner() {
+    const d = document.createElement('div');
+    d.className = 'sys with-flag';
+    const label = document.createElement('span');
+    label.textContent = `${partnerName()} · ${partnerWhere()}`;
+    d.append(flagEl(S.partner.country), label);
+    log().appendChild(d);
+    scrollLog();
   }
 
   // ---------------------------------------------------------------- state
@@ -212,6 +274,7 @@
     local: null,
     iceServers: null,
     pairId: null,
+    partner: null, // { name, country } while matched
     peer: null, // { pc, remoteSet, queue }
     early: [], // signals that arrived before the peer was created
     connectTimer: null,
@@ -371,6 +434,7 @@
     S.socket.emit('find', {
       mode: S.mode,
       interests: prefs.interests,
+      name: prefs.name,
       gender: prefs.gender,
       country: prefs.country,
     });
@@ -390,23 +454,23 @@
     clearLog();
     setStatus('connected');
     if (S.mode === 'text') $('#remoteOverlay').classList.add('hidden');
-    sys(t('connected'), true);
-    const badge = $('#partnerCountry');
-    if (m.country) {
-      const where = `${flag(m.country)} ${countryName(m.country)}`;
-      sys(`${t('from')} ${where}`);
-      badge.textContent = where;
-      badge.classList.remove('hidden');
-    }
+    S.partner = {
+      name: typeof m.name === 'string' ? m.name.slice(0, 20) : '',
+      country: COUNTRIES.includes(m.country) ? m.country : '',
+    };
+    sys(S.partner.name ? withName('connectedName') : t('connected'), true);
+    sysPartner();
+    renderPartner();
     if (Array.isArray(m.common) && m.common.length) sys(`${t('commonInterests')} ${m.common.join(', ')}`);
     if (S.mode === 'video') startPeer(!!m.initiator);
     if (FINE_POINTER) $('#msgInput').focus();
   }
 
   function onPartnerLeft() {
+    const msg = S.partner && S.partner.name ? withName('partnerLeftName') : t('partnerLeft');
     closePeer();
     S.pairId = null;
-    sys(t('partnerLeft'));
+    sys(msg);
     if (S.mode === 'video') {
       setStatus('searching');
       findSoon(1200);
@@ -531,6 +595,8 @@
     $('#unmuteBtn').classList.add('hidden');
     $('#remoteBox').classList.remove('blurred');
     $('#partnerCountry').classList.add('hidden');
+    $('#partnerBar').classList.add('hidden');
+    S.partner = null;
     showTyping(false);
   }
 
@@ -704,6 +770,11 @@
   $('#countrySelect').addEventListener('change', (e) => {
     prefs.country = e.target.value;
     savePrefs();
+    renderMyFlag();
+  });
+  $('#nameInput').addEventListener('input', (e) => {
+    prefs.name = e.target.value.replace(/\s+/g, ' ').trimStart().slice(0, 20);
+    savePrefs();
   });
   $('#premiumBtn').addEventListener('click', () => toast(t('premiumAlert')));
   $('#confirm18').addEventListener('change', (e) => {
@@ -793,6 +864,7 @@
   applyLang();
   renderChips();
   renderGender();
+  $('#nameInput').value = prefs.name;
   $('#confirm18').checked = store.get('adult', false) === true;
 
   async function pollStats() {
