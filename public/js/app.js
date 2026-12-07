@@ -76,6 +76,7 @@
     renderCountries();
     refreshStatusText();
     if (S.partner) renderPartner();
+    if ($('#chatIntro')) renderIntro();
   }
 
   // ---------------------------------------------------------------- countries
@@ -224,6 +225,7 @@
     d.textContent = text;
     log().appendChild(d);
     scrollLog();
+    return d;
   }
   function addMsg(who, text) {
     const d = document.createElement('div');
@@ -233,6 +235,32 @@
     scrollLog();
   }
   const clearLog = () => (log().innerHTML = '');
+
+  // Rules shown at the bottom of an empty text chat until someone is found.
+  function renderIntro() {
+    const box = document.createElement('div');
+    box.className = 'chat-intro';
+    box.id = 'chatIntro';
+    const p = (cls, text) => {
+      const el = document.createElement('p');
+      if (cls) el.className = cls;
+      if (text) el.textContent = text;
+      return el;
+    };
+    const title = p('intro-title', S.status === 'searching' ? t('searching') : t('pressStart'));
+    const age = p('intro-age');
+    const pill = document.createElement('span');
+    pill.className = 'pill-18';
+    pill.textContent = '18+';
+    const ageText = document.createElement('b');
+    ageText.textContent = t('must18short');
+    age.append(pill, ageText);
+    box.append(title, age, p('', t('r2')), p('', t('r3')), p('', t('r5')), p('intro-warn', t('banWarn')));
+    const old = $('#chatIntro');
+    if (old) old.replaceWith(box);
+    else log().appendChild(box);
+    scrollLog();
+  }
   function showTyping(on) {
     if (on) $('#typingText').textContent = S.partner && S.partner.name ? withName('typingName') : t('typing');
     $('#typing').classList.toggle('hidden', !on);
@@ -288,6 +316,7 @@
     typingTimer: null,
     typingSent: false,
     selfTimer: null,
+    searchLine: null, // the "Looking for someone…" line, removed on Stop
   };
 
   function setStatus(st, overlayText) {
@@ -296,11 +325,12 @@
     ov.classList.toggle('loading', st !== 'idle');
     ov.classList.toggle('hidden', false);
     $('#remoteStatus').textContent = overlayText || (st === 'searching' ? t('searching') : st === 'connected' ? t('connecting') : t('pressStart'));
-    const connected = st === 'connected';
-    $('#msgInput').disabled = !connected;
-    $('#sendBtn').disabled = !connected;
+    // The message box stays usable all the time: you can write before
+    // anyone is found and send it once you're connected.
     $('#stopBtn').disabled = st === 'idle';
-    $('#nextLabel').textContent = st === 'idle' ? t('start') : t('next');
+    $('#nextLabel').textContent = st === 'idle' ? t('start') : st === 'searching' ? t('stop') : t('next');
+    const introTitle = $('#chatIntro .intro-title');
+    if (introTitle) introTitle.textContent = st === 'searching' ? t('searching') : t('pressStart');
   }
   function refreshStatusText() {
     if (S.mode) setStatus(S.status);
@@ -436,7 +466,9 @@
     setStatus('searching');
     if (!S.socket) return connect(); // 'connect' handler calls find()
     if (!S.socket.connected) return S.socket.connect();
-    sys(t('searching'));
+    // The rules card already says "Looking for someone…".
+    if (S.searchLine) S.searchLine.remove();
+    S.searchLine = $('#chatIntro') ? null : sys(t('searching'));
     S.socket.emit('find', {
       mode: S.mode,
       interests: prefs.interests,
@@ -645,8 +677,14 @@
       S.pairId = null;
       const msg = source === 'ai' ? t('aiHidden') : t('reported');
       sys(msg);
-      setStatus('searching', msg);
-      findSoon(1500);
+      if (S.mode === 'text') {
+        // Text chat only looks for someone new when you press Start.
+        S.active = false;
+        setStatus('idle');
+      } else {
+        setStatus('searching', msg);
+        findSoon(1500);
+      }
     }
   }
 
@@ -684,10 +722,13 @@
       loadIce();
       if (!(await ensureLocal())) return;
       Guard.prepare(); // download the safety model in the background
+      find();
     } else {
+      // Text chat waits for Start; you can already write your first message.
       releaseLocal();
+      renderIntro();
+      if (FINE_POINTER) $('#msgInput').focus();
     }
-    find();
   }
 
   function next() {
@@ -696,14 +737,25 @@
     find();
   }
 
+  // The big button (and Esc): Start when idle, Stop while searching, Next
+  // while chatting.
+  function primaryAction() {
+    if (S.banned || !S.mode) return;
+    if (S.status === 'searching') return stop();
+    next();
+  }
+
   function stop() {
+    const wasConnected = S.status === 'connected';
     clearTimeout(S.searchTimer);
     S.active = false;
     if (S.socket && S.socket.connected) S.socket.emit('leave');
     closePeer();
     S.pairId = null;
     setStatus('idle');
-    sys(t('youLeft'));
+    if (wasConnected) sys(t('youLeft'));
+    else if (S.searchLine) S.searchLine.remove();
+    S.searchLine = null;
   }
 
   function exitChat() {
@@ -803,10 +855,11 @@
     closeModal('rulesModal');
   });
 
-  $('#nextBtn').addEventListener('click', next);
+  $('#nextBtn').addEventListener('click', primaryAction);
   $('#stopBtn').addEventListener('click', stop);
   $('#reportBtn').addEventListener('click', () => openModal('reportModal'));
   $('#reportFlagBtn').addEventListener('click', () => openModal('reportModal'));
+  $('#textFlagBtn').addEventListener('click', () => openModal('reportModal'));
   $$('.reason-btn').forEach((b) =>
     b.addEventListener('click', () => {
       closeModal('reportModal');
@@ -844,7 +897,12 @@
     e.preventDefault();
     const input = $('#msgInput');
     const text = input.value.trim();
-    if (!text || S.status !== 'connected' || !S.socket) return;
+    if (!text) return;
+    if (S.status !== 'connected' || !S.socket) {
+      // Keep the message in the box until someone is found.
+      toast(S.status === 'searching' ? t('stillSearching') : t('pressStartFirst'));
+      return;
+    }
     input.value = '';
     clearTimeout(S.typingTimer);
     sendTyping(false);
@@ -852,6 +910,15 @@
       if (r && r.ok) addMsg('me', r.text);
       else if (r && r.error === 'slow_down') toast(t('slowDown'));
     });
+  });
+  // Enter sends, Shift+Enter starts a new line.
+  $('#msgInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      const form = $('#chatForm');
+      if (form.requestSubmit) form.requestSubmit();
+      else form.dispatchEvent(new Event('submit', { cancelable: true }));
+    }
   });
   $('#msgInput').addEventListener('input', () => {
     if (S.status !== 'connected') return;
@@ -869,7 +936,7 @@
     }
     if (!$('#chat').classList.contains('hidden')) {
       e.preventDefault();
-      next();
+      primaryAction();
     }
   });
 
