@@ -1,25 +1,35 @@
 <!doctype html>
-<html lang="fr" dir="ltr">
+<html lang="{{LANG}}" dir="{{DIR}}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>{{SITE_NAME}} — Random video chat with strangers | Chat vidéo aléatoire</title>
-  <meta name="description" content="{{SITE_NAME}}: free random video and text chat to meet new people from all over the world. No sign-up, moderated, 18+. Chat vidéo aléatoire gratuit, sans inscription. دردشة فيديو عشوائية فابور.">
-  <meta name="keywords" content="random video chat, video chat with strangers, free video chat, text chat, chat vidéo aléatoire, tchat vidéo gratuit, دردشة فيديو, شات عشوائي, {{SITE_NAME}}">
-  <link rel="canonical" href="{{PUBLIC_URL}}/">
+  <title>{{SEO_TITLE}}</title>
+  <meta name="description" content="{{SEO_DESC}}">
+  <link rel="canonical" href="{{CANONICAL}}">
+  {{HREFLANG}}
   <meta name="theme-color" content="#4338ca">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  {{VERIFY}}
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" href="/img/logo.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/img/logo.svg">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{{SITE_NAME}}">
-  <meta property="og:title" content="{{SITE_NAME}} — Free random video chat">
-  <meta property="og:description" content="Meet new people by video or text. Free, fast and moderated.">
-  <meta property="og:url" content="{{PUBLIC_URL}}/">
-  <meta property="og:image" content="{{PUBLIC_URL}}/img/logo.svg">
-  <script type="application/ld+json">
-  {"@context":"https://schema.org","@type":"WebSite","name":"{{SITE_NAME}}","url":"{{PUBLIC_URL}}/","inLanguage":["ar","fr","en"]}
-  </script>
+  <meta property="og:title" content="{{SEO_TITLE}}">
+  <meta property="og:description" content="{{SEO_DESC}}">
+  <meta property="og:url" content="{{CANONICAL}}">
+  <meta property="og:locale" content="{{OG_LOCALE}}">
+  {{OG_LOCALE_ALT}}
+  <meta property="og:image" content="{{PUBLIC_URL}}/img/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{SITE_NAME}}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{SEO_TITLE}}">
+  <meta name="twitter:description" content="{{SEO_DESC}}">
+  <meta name="twitter:image" content="{{PUBLIC_URL}}/img/og.png">
+  <script type="application/ld+json">{{JSONLD}}</script>
   <script src="/js/theme.js"></script>
   <link rel="stylesheet" href="/css/style.css">
 </head>
@@ -128,6 +138,17 @@
     <section class="about">
       <h2 data-i18n="aboutTitle">Chat vidéo gratuit, sans inscription</h2>
       <p data-i18n="aboutText">{{SITE_NAME}} est un chat vidéo et texte aléatoire pour rencontrer de nouvelles personnes partout dans le monde. Pas d'inscription, pas de compte : choisis vidéo ou texte et commence à discuter.</p>
+      <p data-i18n="aboutText2"></p>
+    </section>
+
+    <section class="faq" aria-labelledby="faqTitle">
+      <h2 id="faqTitle" data-i18n="faqTitle">FAQ</h2>
+      <details><summary data-i18n="faq1q"></summary><p data-i18n="faq1a"></p></details>
+      <details><summary data-i18n="faq2q"></summary><p data-i18n="faq2a"></p></details>
+      <details><summary data-i18n="faq3q"></summary><p data-i18n="faq3a"></p></details>
+      <details><summary data-i18n="faq4q"></summary><p data-i18n="faq4a"></p></details>
+      <details><summary data-i18n="faq5q"></summary><p data-i18n="faq5a"></p></details>
+      <details><summary data-i18n="faq6q"></summary><p data-i18n="faq6a"></p></details>
     </section>
 
     <footer class="footer">
@@ -135,6 +156,11 @@
         <a href="/terms#rules" data-i18n="rulesTitle">Règles</a>
         <a href="/terms#terms" data-i18n="terms">Conditions</a>
         <a href="/terms#privacy" data-i18n="privacy">Confidentialité</a>
+      </nav>
+      <nav class="lang-links" aria-label="Language">
+        <a href="/" hreflang="en" lang="en">English</a>
+        <a href="/fr" hreflang="fr" lang="fr">Français</a>
+        <a href="/ar" hreflang="ar" lang="ar">الدارجة</a>
       </nav>
       <p>© {{YEAR}} {{SITE_NAME}} · <span data-i18n="footer">Fait avec ❤️ — un chat sûr pour tous.</span></p>
     </footer>
