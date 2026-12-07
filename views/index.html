@@ -193,22 +193,28 @@
     </div>
 
     <section class="chat-panel">
-      <div class="partner-bar hidden" id="partnerBar">
-        <span class="pb-flag" id="partnerBarFlag"></span>
-        <b id="partnerBarName"></b>
-        <span class="pb-country" id="partnerBarCountry"></span>
+      <div class="log-card">
+        <div class="partner-bar hidden" id="partnerBar">
+          <span class="pb-flag" id="partnerBarFlag"></span>
+          <b id="partnerBarName"></b>
+          <span class="pb-country" id="partnerBarCountry"></span>
+        </div>
+        <div class="chat-log" id="chatLog" aria-live="polite"></div>
+        <div class="typing hidden" id="typing"><span></span><span></span><span></span> <em id="typingText"></em></div>
+        <button class="text-flag" id="textFlagBtn" type="button" data-i18n-title="report">
+          <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round" d="M5 21V4M5 4c3-2 6 2 9 0s5-1 5-1v9s-2-1-5 1-6-2-9 0"/></svg>
+        </button>
       </div>
-      <div class="chat-log" id="chatLog" aria-live="polite"></div>
-      <div class="typing hidden" id="typing"><span></span><span></span><span></span> <em id="typingText"></em></div>
       <form class="chat-bar" id="chatForm" autocomplete="off">
         <button type="button" class="btn btn-next" id="nextBtn">
           <span id="nextLabel">Suivant</span><kbd>Esc</kbd>
         </button>
-        <input id="msgInput" maxlength="500" data-i18n-ph="typeMsg" placeholder="Écris un message…" disabled>
-        <button type="submit" class="btn btn-primary btn-send" id="sendBtn" disabled>
-          <span data-i18n="send">Envoyer</span>
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M3 20l18-8L3 4l2.5 8z"/></svg>
-        </button>
+        <div class="msg-box">
+          <textarea id="msgInput" rows="1" maxlength="500" data-i18n-ph="typeMsg" placeholder="Écris un message…" enterkeyhint="send"></textarea>
+          <button type="submit" class="btn-send" id="sendBtn" data-i18n-title="send">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M3 20l18-8L3 4l2.5 8z"/></svg>
+          </button>
+        </div>
       </form>
       <div class="chat-actions">
         <button type="button" class="link-btn" id="stopBtn" data-i18n="stop">Stop</button>
