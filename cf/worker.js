@@ -4,6 +4,7 @@
 import indexHtml from '../views/index.html';
 import termsHtml from '../views/terms.html';
 import adminHtml from '../views/admin.html';
+import seo from '../lib/seo.js';
 
 export { Lobby } from './lobby.js';
 
@@ -11,6 +12,8 @@ const HOUR = 3600 * 1000;
 
 const PAGES = new Map([
   ['/', indexHtml],
+  ['/fr', indexHtml],
+  ['/ar', indexHtml],
   ['/video', indexHtml],
   ['/text', indexHtml],
   ['/terms', termsHtml],
@@ -148,19 +151,25 @@ export default {
     if (tpl && isRead) {
       const headers = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache', ...securityHeaders(url) };
       if (path === '/admin') headers['X-Robots-Tag'] = 'noindex, nofollow';
-      return new Response(render(tpl, env, base), { headers });
+      const html =
+        tpl === indexHtml
+          ? seo.renderHome(tpl, {
+              pathname: path,
+              base,
+              siteName: env.SITE_NAME || 'OmegleX',
+              googleVerification: env.GOOGLE_SITE_VERIFICATION,
+              bingVerification: env.BING_SITE_VERIFICATION,
+            })
+          : tpl;
+      return new Response(render(html, env, base), { headers });
+    }
+    // /fr/ -> /fr
+    if (isRead && path.length > 1 && path.endsWith('/') && PAGES.has(path.replace(/\/+$/, ''))) {
+      return Response.redirect(base + path.replace(/\/+$/, '') + url.search, 301);
     }
 
-    if (path === '/robots.txt') {
-      return text(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${base}/sitemap.xml\n`, 'text/plain; charset=utf-8');
-    }
-    if (path === '/sitemap.xml') {
-      const urls = ['/', '/terms'].map((u) => `<url><loc>${escapeHtml(base + u)}</loc></url>`).join('');
-      return text(
-        `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`,
-        'application/xml; charset=utf-8'
-      );
-    }
+    if (path === '/robots.txt') return text(seo.robotsTxt(base), 'text/plain; charset=utf-8');
+    if (path === '/sitemap.xml') return text(seo.sitemapXml(base), 'application/xml; charset=utf-8');
     if (path === '/healthz') return text('ok', 'text/plain; charset=utf-8');
 
     return new Response('Not found', {
