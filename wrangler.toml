@@ -6,6 +6,9 @@ main = "cf/worker.js"
 compatibility_date = "2025-09-01"
 compatibility_flags = ["nodejs_compat"]
 workers_dev = true
+# Keep variables added in the dashboard (e.g. GOOGLE_SITE_VERIFICATION) on
+# every deploy.
+keep_vars = true
 
 [assets]
 directory = "./public"

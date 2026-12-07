@@ -17,6 +17,7 @@ const { createStore } = require('./lib/store');
 const { Moderation, REASONS } = require('./lib/moderation');
 const { Matchmaker } = require('./lib/matchmaker');
 const { sanitizeProfile, cleanText, cleanSignal, publicBan } = require('./lib/sanitize');
+const seo = require('./lib/seo');
 
 const HOUR = 3600 * 1000;
 const store = createStore(config);
@@ -72,6 +73,15 @@ function render(name, req) {
     tpl = fs.readFileSync(path.join(VIEWS, name), 'utf8');
     templateCache.set(name, tpl);
   }
+  if (name === 'index.html') {
+    tpl = seo.renderHome(tpl, {
+      pathname: req.path,
+      base: baseUrl(req),
+      siteName: config.siteName,
+      googleVerification: process.env.GOOGLE_SITE_VERIFICATION,
+      bingVerification: process.env.BING_SITE_VERIFICATION,
+    });
+  }
   const vars = {
     SITE_NAME: escapeHtml(config.siteName),
     PUBLIC_URL: escapeHtml(baseUrl(req)),
@@ -84,22 +94,12 @@ const page = (name, extraHeaders = {}) => (req, res) => {
   res.set({ 'Cache-Control': 'no-cache', ...extraHeaders }).type('html').send(render(name, req));
 };
 
-app.get(['/', '/video', '/text'], page('index.html'));
+app.get(['/', '/fr', '/ar', '/video', '/text'], page('index.html'));
 app.get(['/terms', '/rules', '/privacy'], page('terms.html'));
 app.get('/admin', page('admin.html', { 'X-Robots-Tag': 'noindex, nofollow' }));
 
-app.get('/robots.txt', (req, res) => {
-  res.type('text/plain').send(
-    `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: ${baseUrl(req)}/sitemap.xml\n`
-  );
-});
-app.get('/sitemap.xml', (req, res) => {
-  const b = baseUrl(req);
-  const urls = ['/', '/terms'].map((u) => `<url><loc>${escapeHtml(b + u)}</loc></url>`).join('');
-  res
-    .type('application/xml')
-    .send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
-});
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(seo.robotsTxt(baseUrl(req))));
+app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(seo.sitemapXml(baseUrl(req))));
 
 app.get('/healthz', (req, res) => res.send('ok'));
 

@@ -92,9 +92,16 @@ Temma khassek **Upstash** (<https://upstash.com> → Redis → REST API →
 `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`) bach l bans ma ytmse7ouch.
 
 ### 6. Google (bach yban f recherche)
-1. <https://search.google.com/search-console> → Add property → lien dyal site.
-2. **Sitemaps** → zid `sitemap.xml`.
-3. Partagi site f Facebook/Instagram/TikTok — hadchi li kay3ti l site position f Google.
+Site fih 3 pages l Google: `/` (English), `/fr` (Français), `/ar` (الدارجة),
+kol wa7da b titre, description, FAQ w liens bin l loughat (`lib/seo.js`, textes f `public/js/i18n.js`:
+`seoTitle`, `seoDesc`, `faq…`). `sitemap.xml` fih jouj.
+1. <https://search.google.com/search-console> → Add property → **URL prefix** → lien dyal site.
+2. Verification → **HTML tag** → copy ghir l code li f `content="…"`.
+3. Cloudflare → omeglex → Settings → Variables and Secrets → Add → Type **Text**,
+   Name `GOOGLE_SITE_VERIFICATION`, Value: dak l code → Deploy. Rje3 l Search Console → **Verify**.
+   (Bing: nefs l7aja b `BING_SITE_VERIFICATION`.)
+4. **Sitemaps** → zid `sitemap.xml`. **URL inspection** → `/`, `/fr`, `/ar` → **Request indexing**.
+5. Partagi site f Facebook/Instagram/TikTok — hadchi li kay3ti l site position f Google.
 
 ---
 
